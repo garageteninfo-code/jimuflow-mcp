@@ -22,18 +22,8 @@ JimuFlow works with any MCP client that can start a local program (stdio), for e
 
 1. Install JimuFlow on a Windows PC on the same office network as your devices, and finish the first setup in the browser screen it opens.
 2. For Claude Desktop, open its config file: \%APPDATA%\Claude\claude_desktop_config.json`. For other clients, add the same command and args in that client's MCP settings.`
-3. Add JimuFlow (see [`examples/claude_desktop_config.json`](examples/claude_desktop_config.json)):
-
-```json
-{
-  "mcpServers": {
-    "jimuflow": {
-      "command": "C:\\Program Files\\JimuFlow\\jimuflow.exe",
-      "args": ["--mcp"]
-    }
-  }
-}
-```
+2. In your AI client's MCP settings, add a server named "jimuflow" with command `C:\Program Files\JimuFlow\jimuflow.exe` and args `--mcp`.
+3. Example for Claude Desktop (`%APPDATA%\Claude\claude_desktop_config.json`): see [`examples/claude_desktop_config.json`](examples/claude_desktop_config.json).
 
 4. Restart your AI client. The device functions JimuFlow found appear as tools.
 

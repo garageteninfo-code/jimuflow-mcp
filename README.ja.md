@@ -20,8 +20,8 @@ English: [README.md](README.md)
 
 JimuFlow は、パソコンの中のプログラムを起動できる MCP の道具（Claude Desktop・Claude Code・Cursor・VS Code・Gemini CLI など）から使えます。取引先の AI は A2A でつながります。下の手順は Claude Desktop の例です。
 1. 機器と同じ社内のネットワークにある Windows のパソコンに JimuFlow を入れ、開いたブラウザの画面で最初の設定を済ませます。
-2. Claude Desktop の場合は、設定ファイルを開きます：\%APPDATA%\Claude\claude_desktop_config.json`。ほかの道具では、その道具の MCP の設定に、同じ command と args を入れます。`
-3. JimuFlow を足します（[`examples/claude_desktop_config.json`](examples/claude_desktop_config.json)）：
+2. お使いの AI の道具の MCP の設定に、名前「jimuflow」、command `C:\Program Files\JimuFlow\jimuflow.exe`、args `--mcp` を足します。
+3. Claude Desktop の例（`%APPDATA%\Claude\claude_desktop_config.json`）：[`examples/claude_desktop_config.json`](examples/claude_desktop_config.json)
 
 ```json
 {

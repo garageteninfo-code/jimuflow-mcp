@@ -1,6 +1,6 @@
 # JimuFlow — MCP connector for office devices (scales, MFPs, receipt printers, barcode readers)
 
-**JimuFlow** is a Windows app that gives your AI (any MCP or A2A client, such as Claude Desktop) access to to the office devices you already have:
+**JimuFlow** is a Windows app that gives your AI (any MCP or A2A client, such as Claude Desktop) access to the office devices you already have:
 
 - **Weighing scales** — Mettler Toledo, **MT-SICS** (LAN, or USB / RS-232 COM port)
 - **Multifunction printers (MFP)** — scan via **eSCL (AirScan / Mopria)**, print via **IPP**, fax
@@ -17,9 +17,11 @@ JimuFlow asks each device what it can do (for example MT-SICS `I0`, eSCL `Scanne
 日本語の説明は [README.ja.md](README.ja.md) にあります。
 
 ## Connect your AI client
+
 JimuFlow works with any MCP client that can start a local program (stdio), for example Claude Desktop, Claude Code, Cursor, VS Code and Gemini CLI. Partner AIs connect through A2A. The steps below use Claude Desktop as an example.
+
 1. Install JimuFlow on a Windows PC on the same office network as your devices, and finish the first setup in the browser screen it opens.
-2. Open Claude Desktop's config file:For other clients, add the same command and args in that client's MCP settings. `%APPDATA%\Claude\claude_desktop_config.json`
+2. For Claude Desktop, open its config file: \%APPDATA%\Claude\claude_desktop_config.json`. For other clients, add the same command and args in that client's MCP settings.`
 3. Add JimuFlow (see [`examples/claude_desktop_config.json`](examples/claude_desktop_config.json)):
 
 ```json
@@ -33,7 +35,7 @@ JimuFlow works with any MCP client that can start a local program (stdio), for e
 }
 ```
 
-4.Restart your AI client. The device functions JimuFlow found appear as tools.
+4. Restart your AI client. The device functions JimuFlow found appear as tools.
 
 `jimuflow.exe --mcp` is a small stdio bridge. It forwards MCP messages to the JimuFlow service running on the same PC (`127.0.0.1` only, with a local token). If JimuFlow is not running, your AI gets an error instead of a device action.
 

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "jimuflow": {
+      "command": "C:\\Program Files\\JimuFlow\\jimuflow.exe",
+      "args": ["--mcp"]
+    }
+  }
+}

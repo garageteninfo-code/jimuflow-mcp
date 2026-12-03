@@ -1,6 +1,6 @@
 # JimuFlow — 事務所の機器（はかり・複合機・レシートプリンター・バーコードリーダー）を AI につなぐ MCP コネクタ
 
-**JimuFlow（ジムフロー）** は、お持ちの機器を、社内の AI（Claude Desktop など、MCP または A2A に対応する AI）から使えるようにする Windows のソフトです。
+**JimuFlow（ジムフロー）** は、お持ちの機器を、社内の AI（MCP または A2A に対応する AI。Claude Desktop など）から使えるようにする Windows のソフトです。
 
 - **はかり**：Mettler Toledo・**MT-SICS**（LAN、または USB・RS-232 の COM ポート）
 - **複合機**：スキャンは **eSCL（AirScan・Mopria）**、印刷は **IPP**、FAX
@@ -16,10 +16,11 @@ JimuFlow は、つないだ機器に「何ができるか」を聞き（MT-SICS 
 
 English: [README.md](README.md)
 
-## Claude Desktop とつなぐ
+## お使いの AI とつなぐ
 
+JimuFlow は、パソコンの中のプログラムを起動できる MCP の道具（Claude Desktop・Claude Code・Cursor・VS Code・Gemini CLI など）から使えます。取引先の AI は A2A でつながります。下の手順は Claude Desktop の例です。
 1. 機器と同じ社内のネットワークにある Windows のパソコンに JimuFlow を入れ、開いたブラウザの画面で最初の設定を済ませます。
-2. Claude Desktop の設定ファイルを開きます：`%APPDATA%\Claude\claude_desktop_config.json`
+2. Claude Desktop の設定ファイルを開きます ほかの道具では、その道具の MCP の設定に、同じ command と args を入れます。：`%APPDATA%\Claude\claude_desktop_config.json`
 3. JimuFlow を足します（[`examples/claude_desktop_config.json`](examples/claude_desktop_config.json)）：
 
 ```json
@@ -33,7 +34,7 @@ English: [README.md](README.md)
 }
 ```
 
-4. Claude Desktop を開き直します。JimuFlow が見つけた機器の機能が、道具として出てきます。
+4. お使いの AI の道具を開き直します。。JimuFlow が見つけた機器の機能が、道具として出てきます。
 
 `jimuflow.exe --mcp` は、小さな中継（標準入出力）です。同じパソコンの中で動く JimuFlow（`127.0.0.1` だけ・パソコンの中の合い言葉つき）に MCP のやりとりを渡します。JimuFlow が止まっている時は、機器は動かず、AI にエラーが返ります。
 

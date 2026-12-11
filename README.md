@@ -1,58 +1,59 @@
-# JimuFlow — MCP connector for office devices (scales, MFPs, receipt printers, barcode readers)
+# JimuFlow: connect scales, measuring tools, sensors and office devices to your AI (MCP)
 
-**JimuFlow** is a Windows app that gives your AI (any MCP or A2A client, such as Claude Desktop) access to the office devices you already have:
+**JimuFlow** is a web app that lets your own AI use the devices you already have. It runs in Google Chrome on your PC. There is nothing to install.
 
-- **Weighing scales** — Mettler Toledo, **MT-SICS** (LAN, or USB / RS-232 COM port)
-- **Multifunction printers (MFP)** — scan via **eSCL (AirScan / Mopria)**, print via **IPP**, fax
-- **Receipt / kitchen order printers** — **ESC/POS** (port 9100)
-- **Barcode readers** — line-based serial over TCP, or USB / RS-232 COM port
-- **Partner AI agents** — **A2A**, with per-partner permissions
+A person approves each device operation and each reading by email or LINE before it runs. The AI cannot approve its own requests.
 
-JimuFlow asks each device what it can do (for example MT-SICS `I0`, eSCL `ScannerCapabilities`, IPP `operations-supported`) and opens only those functions to your AI as MCP tools.
+- Website: https://harvest-office.com
+- 日本語: [README.ja.md](README.ja.md)
 
-**Human approval before any device acts.** At first, every function that makes a device do something (print, scan, zero, tare, …) sends a confirmation to a staff member by **email or LINE**. The device acts only after they reply "yes" (or `1`). Functions you trust can later be set to "always". Read-only functions (read weight, ask capabilities) run without approval.
+> This repository contains documentation only. The JimuFlow app is closed source.
 
-> **This repository contains documentation and configuration examples only.** The JimuFlow app itself is closed-source. Download is coming soon at **https://harvest-office.com**.
+## What you can connect
 
-日本語の説明は [README.ja.md](README.ja.md) にあります。
-
-## Connect your AI client
-
-JimuFlow works with any MCP client that can start a local program (stdio), for example Claude Desktop, Claude Code, Cursor, VS Code and Gemini CLI. Partner AIs connect through A2A. The steps below use Claude Desktop as an example.
-
-1. Install JimuFlow on a Windows PC on the same office network as your devices, and finish the first setup in the browser screen it opens.
-2. For Claude Desktop, open its config file: \%APPDATA%\Claude\claude_desktop_config.json`. For other clients, add the same command and args in that client's MCP settings.`
-2. In your AI client's MCP settings, add a server named "jimuflow" with command `C:\Program Files\JimuFlow\jimuflow.exe` and args `--mcp`.
-3. Example for Claude Desktop (`%APPDATA%\Claude\claude_desktop_config.json`): see [`examples/claude_desktop_config.json`](examples/claude_desktop_config.json).
-
-4. Restart your AI client. The device functions JimuFlow found appear as tools.
-
-`jimuflow.exe --mcp` is a small stdio bridge. It forwards MCP messages to the JimuFlow service running on the same PC (`127.0.0.1` only, with a local token). If JimuFlow is not running, your AI gets an error instead of a device action.
-
-## Supported devices (as of December 2026)
-
-| Device | Protocol | What the AI can do (if the device supports it) |
+| Product | Devices | Connection |
 |---|---|---|
-| Scale (Mettler Toledo) | MT-SICS | read stable / immediate weight, zero, tare, … (from `I0`) |
-| MFP | eSCL, IPP | scan (flatbed / ADF, color, resolution, format), print PDF, fax |
-| Receipt / order printer | ESC/POS | print tickets and labels; non-Latin scripts printed as images |
-| Barcode reader | serial (TCP or COM) | read scanned codes |
-| Partner AI | A2A | only the functions you allow for that partner |
+| JimuFlow Instruments & Sensors | Scales (Mettler Toledo MT-SICS), digital measuring tools, environmental sensors (Modbus RTU) | USB, RS-232 / RS-485 adapters, Bluetooth (BLE) |
+| JimuFlow Office Devices | Multifunction printers and printers, incoming faxes, CSV ledgers, barcode readers | Print window and scan folder on your PC, fax-to-email, USB |
 
-Devices not on this list can be added as a paid custom connector.
+For other devices that connect by COM, USB or Bluetooth, your AI can create functions from the device manual, and a person checks and adds them. Devices that connect only over the LAN, such as Modbus TCP, are not supported.
 
-## Where your data stays
+## Test status (December 2026)
 
-Device traffic stays on your PC. Messages from outside (partner AIs, fax-to-email) are stored encrypted on the relay and deleted when your PC picks them up (or after 7 days).
+| Item | Status |
+|---|---|
+| Claude (custom connector) | Checked with the real service |
+| Bluetooth (BLE) | Checked with a smartphone acting as a BLE device |
+| Scales, measuring tools, Modbus RTU sensors, USB HID / WebUSB | Checked with test devices. Not yet checked with commercial devices |
+| Printing and scanning | Checked up to the Chrome print window and the scan folder. Not yet checked on a real printer |
+| Fax | Checked with test emails. Not yet checked with a multifunction printer's fax forwarding |
+
+## How to connect your AI
+
+1. Open https://harvest-office.com in Chrome on your PC, choose a product, and start the free trial.
+2. Choose the connection and the device type, then select "Connect".
+3. Register a confirmation contact (email or LINE).
+4. Copy the connection URL shown in the app and add it as a remote MCP server (custom connector) in your AI.
+
+Keep the connection URL private. It contains the key to your workspace.
+
+Server entry in the official MCP Registry: `com.harvest-office/jimuflow`
+
+## Where your data goes
+
+Device settings stay in your browser. Data between your devices and your AI passes through our relay, which forwards it and does not store it. Incoming emails such as faxes are held encrypted until your app receives them, for up to 7 days.
 
 ## Pricing
 
-30-day free trial, no card needed. Then monthly: base 69 USD + 69 USD per connected device (all printers together count as one). Japan: 9,800 JPY + 10,000 JPY per connected device (tax incl.). The app UI supports 35 languages.
+7-day free trial. A payment method is required to start, and nothing is charged if you cancel within 7 days.
+
+| | Base (includes 1 device) | Each additional device |
+|---|---|---|
+| Monthly | USD 69 | USD 19 |
+| Annual | USD 690 | USD 190 |
+
+Prices exclude tax. In countries that don't use the US dollar, prices are converted into your local currency at the exchange rate on the day you subscribe. You use your own AI account.
 
 ## Contact
 
-- Website: https://harvest-office.com
-- Email: garageten.info@gmail.com
-- Made by HARVEST OFFICE (Osaka, Japan)
-
-Keywords: MCP server, Model Context Protocol, Claude Desktop, A2A, human-in-the-loop, Mettler Toledo, MT-SICS, weighing scale, eSCL, AirScan, Mopria, IPP, MFP, scanner, fax, ESC/POS, receipt printer, kitchen printer, barcode scanner, RS-232, COM port, Windows
+info@harvest-office.com (HARVEST OFFICE, Osaka, Japan)

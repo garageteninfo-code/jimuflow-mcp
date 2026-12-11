@@ -1,67 +1,59 @@
-# JimuFlow — 事務所の機器（はかり・複合機・レシートプリンター・バーコードリーダー）を AI につなぐ MCP コネクタ
+# JimuFlow：計量器・測定工具・センサー・事務機器を、自社の AI に接続（MCP）
 
-**JimuFlow（ジムフロー）** は、お持ちの機器を、社内の AI（MCP または A2A に対応する AI。Claude Desktop など）から使えるようにする Windows のソフトです。
+**JimuFlow（ジムフロー）** は、お持ちの機器を自社の AI から使えるようにする Web アプリです。パソコンの Google Chrome で動作し、インストールは不要です。
 
-- **はかり**：Mettler Toledo・**MT-SICS**（LAN、または USB・RS-232 の COM ポート）
-- **複合機**：スキャンは **eSCL（AirScan・Mopria）**、印刷は **IPP**、FAX
-- **レシート・オーダープリンター**：**ESC/POS**（9100 番）
-- **バーコードリーダー**：1行ずつ送る形（TCP、または USB・RS-232 の COM ポート）
-- **取引先の AI**：**A2A**（相手ごとに許した機能だけ）
+機器の操作と値の読み取りは、担当者がメールまたは LINE で承認してから実行します。AI が自分で承認することはできません。
 
-JimuFlow は、つないだ機器に「何ができるか」を聞き（MT-SICS の `I0`、eSCL の `ScannerCapabilities`、IPP の `operations-supported` など）、答えた機能だけを MCP の道具として AI に開きます。
+- ホームページ：https://harvest-office.com/ja/
+- English: [README.md](README.md)
 
-**機器が動く前に、人が確かめます。** 初めは、機器を動かす機能（印刷・スキャン・ゼロ・風袋など）を AI が呼ぶたびに、担当者へ **メールまたは LINE** で確認が届きます。「はい」（または `1`）と返した時だけ動きます。任せてよい機能は、あとで「いつも」にできます。読むだけの機能（重さを読む・できることを聞く）は、確認なしで動きます。
+> このリポジトリには説明書だけを置いています。JimuFlow 本体のソースコードは公開していません。
 
-> **このリポジトリには、説明書と設定の例だけが入っています。** JimuFlow 本体のソースコードは公開していません。ダウンロードは近日 **https://harvest-office.com** で公開します。
+## 接続できる機器
 
-English: [README.md](README.md)
-
-## お使いの AI とつなぐ
-
-JimuFlow は、パソコンの中のプログラムを起動できる MCP の道具（Claude Desktop・Claude Code・Cursor・VS Code・Gemini CLI など）から使えます。取引先の AI は A2A でつながります。下の手順は Claude Desktop の例です。
-1. 機器と同じ社内のネットワークにある Windows のパソコンに JimuFlow を入れ、開いたブラウザの画面で最初の設定を済ませます。
-2. お使いの AI の道具の MCP の設定に、名前「jimuflow」、command `C:\Program Files\JimuFlow\jimuflow.exe`、args `--mcp` を足します。
-3. Claude Desktop の例（`%APPDATA%\Claude\claude_desktop_config.json`）：[`examples/claude_desktop_config.json`](examples/claude_desktop_config.json)
-
-```json
-{
-  "mcpServers": {
-    "jimuflow": {
-      "command": "C:\\Program Files\\JimuFlow\\jimuflow.exe",
-      "args": ["--mcp"]
-    }
-  }
-}
-```
-
-4. お使いの AI の道具を開き直します。JimuFlow が見つけた機器の機能が、道具として出てきます。
-
-`jimuflow.exe --mcp` は、小さな中継（標準入出力）です。同じパソコンの中で動く JimuFlow（`127.0.0.1` だけ・パソコンの中の合い言葉つき）に MCP のやりとりを渡します。JimuFlow が止まっている時は、機器は動かず、AI にエラーが返ります。
-
-## 対応機器（2026年12月時点）
-
-| 機器 | 通信の形 | AI ができること（機器が対応していれば） |
+| 製品 | 機器 | 接続方法 |
 |---|---|---|
-| はかり（Mettler Toledo） | MT-SICS | 安定した重さ・すぐの重さを読む、ゼロ、風袋など（`I0` の答えのとおり） |
-| 複合機 | eSCL・IPP | スキャン（原稿台・送り装置・色・解像度・形式）、PDF の印刷、FAX |
-| レシート・オーダープリンター | ESC/POS | 伝票・ラベルの印刷（ラテン文字以外は画像で印刷） |
-| バーコードリーダー | シリアル（TCP か COM） | 読み取ったコードを受け取る |
-| 取引先の AI | A2A | 相手ごとに許した機能だけ |
+| JimuFlow Instruments & Sensors | 計量器（Mettler Toledo MT-SICS）、デジタル測定工具、環境センサー（Modbus RTU） | USB、RS-232・RS-485 変換アダプター、Bluetooth（BLE） |
+| JimuFlow Office Devices | 複合機・プリンター、受信した FAX、CSV の台帳、バーコードリーダー | パソコンの印刷画面とスキャンの保存先フォルダ、FAX のメール転送、USB |
 
-一覧に無い機器は、対応工事（有料）でつなぎます。
+COM・USB・Bluetooth で接続するその他の機器は、お使いの AI が取扱説明書から機能を作成し、担当者が内容を確認して登録できます。Modbus TCP など、LAN だけで接続する機器には対応していません。
 
-## データの置き場所
+## 動作確認の状況（2026年12月時点）
 
-機器とのやりとりは、お客さまのパソコンの中で行います。社外から届く物（取引先の AI・FAX のメール）は、封をした形で中継に置き、パソコンが受け取った時に消します（受け取られない物は7日で消去）。
+| 対象 | 状況 |
+|---|---|
+| Claude（カスタムコネクタ） | 実際のサービスで確認済み |
+| Bluetooth（BLE） | スマートフォンを BLE 機器として使用し、確認済み |
+| 計量器・測定工具・Modbus RTU センサー・USB HID・WebUSB | 検証用の機器で確認済み。市販の機器では未確認 |
+| 印刷・スキャン | Chrome の印刷画面とスキャンの保存先フォルダまで確認済み。実機の印刷・スキャンは未確認 |
+| FAX | 検証用のメールで確認済み。複合機の FAX 転送では未確認 |
+
+## AI との接続手順
+
+1. パソコンの Chrome で https://harvest-office.com/ja/ を開き、製品を選んで無料トライアルを開始します。
+2. 接続方法と機器の種類を選び、［接続］を押します。
+3. 確認先（メールまたは LINE）を登録します。
+4. アプリに表示された接続用の URL を、お使いの AI にリモート MCP サーバー（カスタムコネクタ）として追加します。
+
+接続用の URL には、お客様専用の鍵が含まれます。第三者に公開しないでください。
+
+公式の MCP 登録所での名前：`com.harvest-office/jimuflow`
+
+## データの取り扱い
+
+機器の設定は、お客様のブラウザの中に保存します。機器と AI の間のデータは当社の中継サーバーを経由しますが、転送のみを行い、保存しません。受信した FAX などのメールは、暗号化した形で、アプリが受け取るまで最長7日間保管します。
 
 ## 料金
 
-30日間無料（カードの登録は不要）。その後は月額：基本 9,800円＋口1つにつき 10,000円（税込・口1つ＝つなぐ機器1つ。プリンターは台数によらず1つ）。日本以外：基本 69米ドル＋口1つにつき 69米ドル。画面は35の言葉に対応しています。
+7日間の無料トライアルがあります。開始には支払い方法の登録が必要です。7日以内に解約した場合、請求はありません。
 
-## 問い合わせ
+| | 基本（機器1台を含む） | 2台目から1台につき |
+|---|---|---|
+| 月額 | 69米ドル | 19米ドル |
+| 年額 | 690米ドル | 190米ドル |
 
-- ホームページ：https://harvest-office.com
-- メール：garageten.info@gmail.com
-- 作り手：HARVEST OFFICE（大阪）
+上の金額は税別です。日本など米ドル以外の国では、お申し込み日の為替で現地の通貨に換算します。日本の目安は、基本が月額 約11,100円、2台目から1台につき 約3,060円です（税込・2026年12月10日の為替）。AI の契約は、お客様のものを使います。
 
-キーワード：MCP サーバー、Model Context Protocol、Claude Desktop、A2A、人の承認（human-in-the-loop）、Mettler Toledo、MT-SICS、はかり、計量器、eSCL、AirScan、Mopria、IPP、複合機、スキャナー、FAX、ESC/POS、レシートプリンター、オーダープリンター、バーコードリーダー、RS-232、COM ポート、Windows
+## お問い合わせ
+
+info@harvest-office.com（HARVEST OFFICE・日本 大阪）

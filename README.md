@@ -2,7 +2,7 @@
 
 **JimuFlow** is a web app that lets your own AI use the devices you already have. It runs in Google Chrome on your PC. There is nothing to install.
 
-A person approves each device operation and each reading by email or LINE before it runs. The AI cannot approve its own requests.
+Before each device operation or reading, JimuFlow returns the details to your AI, and the AI asks a person. It runs only after the person approves.
 
 - Website: https://harvest-office.com
 - 日本語: [README.ja.md](README.ja.md)
@@ -32,10 +32,10 @@ For other devices that connect by COM, USB or Bluetooth, your AI can create func
 
 1. Open https://harvest-office.com in Chrome on your PC, choose a product, and start the free trial.
 2. Choose the connection and the device type, then select "Connect".
-3. Register a confirmation contact (email or LINE).
-4. Copy the connection URL shown in the app and add it as a remote MCP server (custom connector) in your AI.
+3. Add each device's address shown in the app to your AI as a remote MCP server (custom connector), one per device.
+4. When the permission page opens, select "Allow".
 
-Keep the connection URL private. It contains the key to your workspace.
+Each device has its own address, and connecting requires approval on the JimuFlow permission page. You can revoke an AI at any time under "Connected AI" in the app.
 
 Server entry in the official MCP Registry: `com.harvest-office/jimuflow`
 

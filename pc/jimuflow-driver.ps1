@@ -15,7 +15,7 @@ param(
   [switch]$Dev
 )
 $ErrorActionPreference = 'Stop'
-$Version = '1.0.0'
+$Version = '1.1.0'
 $MaxMessage = 8MB
 $MaxPrintBytes = 5MB
 
@@ -31,6 +31,8 @@ $T = @{
   fail = 'Could not connect. Get a new line in JimuFlow and run it again.'
   ready = 'Connected. Keep this window open while you use JimuFlow.'
   closed = 'Disconnected. Get a new line in JimuFlow to reconnect.'
+  lost = 'Connection lost. Reconnecting automatically.'
+  back = 'Reconnected.'
   log = '--- Operations ---'
 }
 if ($Lang -eq 'ja') {
@@ -41,6 +43,8 @@ if ($Lang -eq 'ja') {
   $T.fail = '接続できませんでした。JimuFlow で新しい1行を表示し、もう一度実行してください。'
   $T.ready = '接続しました。JimuFlow を使う間は、このウィンドウを開いたままにしてください。'
   $T.closed = '切断しました。もう一度つなぐには、JimuFlow で新しい1行を表示してください。'
+  $T.lost = '接続が切れました。自動で再接続します。'
+  $T.back = '再接続しました。'
   $T.log = '--- 操作の記録 ---'
 }
 Say $T.title
@@ -396,23 +400,23 @@ function Invoke-Fn([string]$fn, $a) {
 $Changes = @('set_defaults', 'print', 'cancel_job', 'scan')
 
 # ---------- Connection ----------
-$ws = New-Object System.Net.WebSockets.ClientWebSocket
-$ws.Options.KeepAliveInterval = [TimeSpan]::FromSeconds(20)
-Say $T.conn
-try { $null = $ws.ConnectAsync([Uri]$relay, [Threading.CancellationToken]::None).Wait(15000) } catch { }
-if ($ws.State -ne 'Open') { Bye $T.fail }
-
+# 2026-12-13: if the connection drops (sleep, network, relay update), reconnect automatically while this window is open.
+# The reconnect key is kept only in this window's memory, is replaced on every reconnect, and is gone when the window closes.
+$script:ws = $null
+$script:resume = $null
 function Send-Json($o) {
   $s = $o | ConvertTo-Json -Depth 8 -Compress
   $b = [Text.Encoding]::UTF8.GetBytes($s)
-  $null = $ws.SendAsync((New-Object ArraySegment[byte] (, $b)), 'Text', $true, [Threading.CancellationToken]::None).Wait(30000)
+  try { $null = $script:ws.SendAsync((New-Object ArraySegment[byte] (, $b)), 'Text', $true, [Threading.CancellationToken]::None).Wait(30000) } catch { }
 }
 $recvBuf = New-Object byte[] 65536
 $script:recvTask = $null
 $script:recvMs = New-Object IO.MemoryStream
 function Poll-Message([int]$ms) {
-  if (-not $script:recvTask) { $script:recvTask = $ws.ReceiveAsync((New-Object ArraySegment[byte] (, $recvBuf)), [Threading.CancellationToken]::None) }
-  if (-not $script:recvTask.Wait($ms)) { return $null }
+  try {
+    if (-not $script:recvTask) { $script:recvTask = $script:ws.ReceiveAsync((New-Object ArraySegment[byte] (, $recvBuf)), [Threading.CancellationToken]::None) }
+    if (-not $script:recvTask.Wait($ms)) { return $null }
+  } catch { $script:recvTask = $null; return 'CLOSE' }
   $r = $script:recvTask.Result
   $script:recvTask = $null
   if ($r.MessageType -eq 'Close') { return 'CLOSE' }
@@ -423,38 +427,75 @@ function Poll-Message([int]$ms) {
   $script:recvMs.SetLength(0)
   $s
 }
+# Close code from the relay. 4000 and above means stop for good (not allowed, payment, stopped, replaced by a new line).
+function Close-Code { try { if ($script:ws -and $script:ws.CloseStatus) { return [int]$script:ws.CloseStatus } } catch { }; return 0 }
+# Returns 1 when connected, a close code of 4000 or above when the relay refused, otherwise 0 (try again later).
+function Open-Relay($hello) {
+  if ($script:ws) { try { $script:ws.Dispose() } catch { } }
+  $script:recvTask = $null
+  $script:recvMs.SetLength(0)
+  $script:ws = New-Object System.Net.WebSockets.ClientWebSocket
+  $script:ws.Options.KeepAliveInterval = [TimeSpan]::FromSeconds(20)
+  try { $null = $script:ws.ConnectAsync([Uri]$relay, [Threading.CancellationToken]::None).Wait(15000) } catch { }
+  if ($script:ws.State -ne 'Open') { return 0 }
+  Send-Json $hello
+  $first = $null
+  for ($i = 0; $i -lt 100 -and -not $first; $i++) { $first = Poll-Message 100 }
+  if ($first -and $first -ne 'CLOSE') {
+    try { $d = $first | ConvertFrom-Json } catch { $d = $null }
+    if ($d -and $d.type -eq 'drv-ready' -and $d.resume) { $script:resume = [string]$d.resume; return 1 }
+  }
+  $c = Close-Code
+  if ($c -ge 4000) { return $c }
+  return 0
+}
+function Drop-Keys { $q = $null; while ([JfKeyboard]::Lines.TryDequeue([ref]$q)) { } }
 
 $info = [ordered]@{ printers = @((Get-Printers) | ForEach-Object { $_.name }); scanners = @((Get-Scanners) | ForEach-Object { $_.name }); version = $Version; windows = [Environment]::OSVersion.VersionString }
-Send-Json ([ordered]@{ type = 'drv-hello'; code = $Code; info = $info })
-$first = $null
-for ($i = 0; $i -lt 100 -and -not $first; $i++) { $first = Poll-Message 100 }
-if (-not $first -or $first -eq 'CLOSE' -or (($first | ConvertFrom-Json).type -ne 'drv-ready')) { Bye $T.fail }
+Say $T.conn
+if ((Open-Relay ([ordered]@{ type = 'drv-hello'; code = $Code; info = $info })) -ne 1) { Bye $T.fail }
 [JfKeyboard]::Start()
 Say $T.ready
 Say ("Printers: " + ($info.printers -join ', '))
 Say ("Scanners: " + ($info.scanners -join ', '))
 Say $T.log
 
-while ($ws.State -eq 'Open') {
-  $m = Poll-Message 100
-  $q = $null
-  while ([JfKeyboard]::Lines.TryDequeue([ref]$q)) {
-    if ($q[0] -eq 'select') { Send-Json ([ordered]@{ type = 'kb-select'; device = $q[1]; name = [JfKeyboard]::NameOf($q[1]) }) }
-    else { Send-Json ([ordered]@{ type = 'kb'; device = $q[1]; line = $q[2]; at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }) }
+while ($true) {
+  while ($script:ws.State -eq 'Open') {
+    $m = Poll-Message 100
+    $q = $null
+    while ([JfKeyboard]::Lines.TryDequeue([ref]$q)) {
+      if ($q[0] -eq 'select') { Send-Json ([ordered]@{ type = 'kb-select'; device = $q[1]; name = [JfKeyboard]::NameOf($q[1]) }) }
+      else { Send-Json ([ordered]@{ type = 'kb'; device = $q[1]; line = $q[2]; at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }) }
+    }
+    if (-not $m) { continue }
+    if ($m -eq 'CLOSE') { break }
+    try { $d = $m | ConvertFrom-Json } catch { continue }
+    if ($d.type -eq 'texts' -and $d.texts) { foreach ($k in @('ready', 'closed', 'log', 'lost', 'back')) { if ($d.texts.$k) { $T[$k] = [string]$d.texts.$k } }; continue }
+    if ($d.type -ne 'call' -or -not $d.rid) { continue }
+    $fn = [string]$d.fn
+    try {
+      $res = Invoke-Fn $fn $d.args
+      Send-Json ([ordered]@{ type = 'reply'; rid = $d.rid; ok = $true; result = $res })
+      if ($Changes -contains $fn) { Say ("{0:HH:mm} {1} {2}" -f (Get-Date), $fn, ([string]$d.note)) }
+    } catch {
+      Send-Json ([ordered]@{ type = 'reply'; rid = $d.rid; ok = $false; error = ([string]$_.Exception.Message).Substring(0, [Math]::Min(300, ([string]$_.Exception.Message).Length)) })
+      if ($Changes -contains $fn) { Say ("{0:HH:mm} {1} ! {2}" -f (Get-Date), $fn, $_.Exception.Message) }
+    }
   }
-  if (-not $m) { continue }
-  if ($m -eq 'CLOSE') { break }
-  try { $d = $m | ConvertFrom-Json } catch { continue }
-  if ($d.type -eq 'texts' -and $d.texts) { foreach ($k in @('ready', 'closed', 'log')) { if ($d.texts.$k) { $T[$k] = [string]$d.texts.$k } }; continue }
-  if ($d.type -ne 'call' -or -not $d.rid) { continue }
-  $fn = [string]$d.fn
-  try {
-    $res = Invoke-Fn $fn $d.args
-    Send-Json ([ordered]@{ type = 'reply'; rid = $d.rid; ok = $true; result = $res })
-    if ($Changes -contains $fn) { Say ("{0:HH:mm} {1} {2}" -f (Get-Date), $fn, ([string]$d.note)) }
-  } catch {
-    Send-Json ([ordered]@{ type = 'reply'; rid = $d.rid; ok = $false; error = ([string]$_.Exception.Message).Substring(0, [Math]::Min(300, ([string]$_.Exception.Message).Length)) })
-    if ($Changes -contains $fn) { Say ("{0:HH:mm} {1} ! {2}" -f (Get-Date), $fn, $_.Exception.Message) }
+  if ((Close-Code) -ge 4000) { break }
+  Say ("{0:HH:mm} {1}" -f (Get-Date), $T.lost)
+  # Try again after 5, 10, 20, 40, then every 60 seconds, for as long as this window is open.
+  $wait = 5
+  $r = 0
+  while ($r -ne 1) {
+    $until = (Get-Date).AddSeconds($wait)
+    while ((Get-Date) -lt $until) { Start-Sleep -Milliseconds 200; Drop-Keys }
+    $r = Open-Relay ([ordered]@{ type = 'drv-hello'; resume = $script:resume; info = $info })
+    if ($r -ge 4000) { break }
+    $wait = [Math]::Min(60, $wait * 2)
   }
+  if ($r -ne 1) { break }
+  Say ("{0:HH:mm} {1}" -f (Get-Date), $T.back)
 }
 Say $T.closed

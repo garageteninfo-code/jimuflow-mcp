@@ -2,7 +2,7 @@
 
 **JimuFlow** is a web app that lets your own AI use the devices you already have. It runs in Google Chrome on your PC. There is nothing to install.
 
-Before each device operation or reading, JimuFlow returns the details to your AI, and the AI asks a person. It runs only after the person approves.
+Before writing to or operating a device, JimuFlow returns the details to your AI, and the AI asks a person. It runs only after the person approves. Reading values needs no confirmation (you can turn it on in the app).
 
 - Website: https://harvest-office.com
 - 日本語: [README.ja.md](README.ja.md)
@@ -45,7 +45,7 @@ Device settings stay in your browser. Data between your devices and your AI pass
 
 ## Pricing
 
-7-day free trial. A payment method is required to start, and nothing is charged if you cancel within 7 days.
+7-day free trial. No payment method is needed. It stops automatically after 7 days, and nothing is charged.
 
 | | Base (includes 1 device) | Each additional device |
 |---|---|---|

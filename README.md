@@ -45,7 +45,7 @@ Device settings stay in your browser. Data between your devices and your AI pass
 
 ## Pricing
 
-7-day free trial. No payment method is needed. It stops automatically after 7 days, and nothing is charged.
+Free until January 12, 2027. No payment method is needed. It stops automatically on January 12, and nothing is charged.
 
 | | Base (includes 1 device) | Each additional device |
 |---|---|---|

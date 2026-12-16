@@ -31,11 +31,11 @@ For other devices that connect by COM, USB or Bluetooth, your AI can create func
 ## How to connect your AI
 
 1. Open https://harvest-office.com in Chrome on your PC, choose a product, and start the free trial.
-2. Choose the connection and the device type, then select "Connect".
-3. Add each device's address shown in the app to your AI as a remote MCP server (custom connector), one per device.
-4. When the permission page opens, select "Allow".
+2. Choose the device type, then select "Connect".
+3. Choose the AI you use and select "Add". Add it once as a remote MCP server (custom connector), and your AI can use all the devices you have connected.
+4. On the permission page, check the devices to use and select "Allow".
 
-Each device has its own address, and connecting requires approval on the JimuFlow permission page. You can revoke an AI at any time under "Connected AI" in the app.
+Connecting requires approval on the JimuFlow permission page. To let an AI use only one device, you can also use the address for that device. You can revoke an AI at any time under "Connected AI" in the app.
 
 Server entry in the official MCP Registry: `com.harvest-office/jimuflow`
 

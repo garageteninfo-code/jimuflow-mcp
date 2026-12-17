@@ -7,7 +7,7 @@ Before writing to or operating a device, JimuFlow returns the details to your AI
 - Website: https://harvest-office.com
 - 日本語: [README.ja.md](README.ja.md)
 
-> This repository contains documentation only. The JimuFlow app is closed source.
+> This repository contains documentation and the connection programs used on your computer (the pc folder). The JimuFlow app itself is closed source.
 
 ## What you can connect
 
@@ -42,6 +42,8 @@ Depending on its settings, your AI may also ask before reading.
 Connecting requires approval on the JimuFlow permission page. To let an AI use only one device, you can also use the address for that device. You can revoke an AI at any time on the "AI" tab in the app.
 
 Server entry in the official MCP Registry: `com.harvest-office/jimuflow`
+
+The address in the registry (https://relay.harvest-office.com/mcp) only provides product, price and setup information and device lookup. To use your devices, add JimuFlow to your AI with the steps above.
 
 ## Where your data goes
 

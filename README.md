@@ -23,6 +23,7 @@ For other devices that connect by COM, USB or Bluetooth, your AI can create func
 | Item | Status |
 |---|---|
 | Claude (custom connector) | Checked with the real service |
+| Gemini | Connection and calling functions checked with the real service (cannot read the contents of scanned fax PDFs) |
 | Bluetooth (BLE) | Checked with a smartphone acting as a BLE device |
 | Scales, measuring tools, Modbus RTU sensors, USB HID / WebUSB | Checked with test devices. Not yet checked with commercial devices |
 | Printing and scanning | Checked up to the Chrome print window and the scan folder. Not yet checked on a real printer |
@@ -34,8 +35,11 @@ For other devices that connect by COM, USB or Bluetooth, your AI can create func
 2. Choose the device type, then select "Connect".
 3. Choose the AI you use and select "Add". Add it once as a remote MCP server (custom connector), and your AI can use all the devices you have connected.
 4. On the permission page, check the devices to use and select "Allow".
+5. In the AI chat, start your request with "Using JimuFlow, ...".
 
-Connecting requires approval on the JimuFlow permission page. To let an AI use only one device, you can also use the address for that device. You can revoke an AI at any time under "Connected AI" in the app.
+Depending on its settings, your AI may also ask before reading.
+
+Connecting requires approval on the JimuFlow permission page. To let an AI use only one device, you can also use the address for that device. You can revoke an AI at any time on the "AI" tab in the app.
 
 Server entry in the official MCP Registry: `com.harvest-office/jimuflow`
 

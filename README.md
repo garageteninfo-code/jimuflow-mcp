@@ -51,7 +51,7 @@ Device settings stay in your browser. Data between your devices and your AI pass
 
 ## Pricing
 
-Free until January 12, 2027. No payment method is needed. It stops automatically on January 12, and nothing is charged.
+Free until January 12, 2027. No payment method is needed. It stops automatically on January 12, and nothing is charged. The first 20 companies that help us test with a real device can use one device free of charge, for good.
 
 | | Base (includes 1 device) | Each additional device |
 |---|---|---|
